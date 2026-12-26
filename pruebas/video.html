@@ -1,0 +1,8 @@
+<!doctype html><title>x</title><video id=v muted loop></video><canvas id=c width=320 height=180></canvas>
+<script>
+// Vídeo generado aquí mismo y un tono casi inaudible. El título cuenta cómo van.
+const x=c.getContext('2d');let n=0,cu=0;(function p(){n++;x.fillStyle=`hsl(${n%360},80%,50%)`;x.fillRect(0,0,320,180);requestAnimationFrame(p)})();
+v.srcObject=c.captureStream(30);v.play();
+const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();g.gain.value=.0005;o.connect(g).connect(a.destination);o.start();
+setInterval(()=>{cu++;document.title=`VIDEO cuadros=${n} video=${v.currentTime.toFixed(1)} sonido=${a.currentTime.toFixed(1)} vis=${document.visibilityState} reloj=${cu}`},250)
+</script>
