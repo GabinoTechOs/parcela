@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="La pantalla izquierda cambia del escritorio 1 al 2; la derecha no cambia">
+  <rect width="860" height="300" rx="18" fill="#1F233A"/>
+  <g fill="#2B3152" stroke="#6CB6FF" stroke-width="3"><rect x="50" y="60" width="360" height="180" rx="10"/></g>
+  <g fill="#2B3152" stroke="#FFC457" stroke-width="3"><rect x="450" y="60" width="360" height="180" rx="10"/></g>
+  <g id="uno"><rect x="75" y="85" width="180" height="95" rx="6" fill="#6CB6FF"/><rect x="215" y="115" width="170" height="95" rx="6" fill="#A9D3FF"/>
+    <animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="1;1;0;0;1" keyTimes="0;.45;.5;.95;1"/></g>
+  <g id="dos" opacity="0"><rect x="85" y="80" width="290" height="125" rx="6" fill="#8FE3B8"/>
+    <animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.45;.5;.95;1"/></g>
+  <rect x="480" y="85" width="300" height="120" rx="6" fill="#FFD98F"/>
+  <g fill="#787F9E"><circle cx="210" cy="225" r="4.5"/><circle cx="230" cy="225" r="4.5"/><circle cx="250" cy="225" r="4.5"/><circle cx="610" cy="225" r="4.5"/><circle cx="630" cy="225" r="4.5"/><circle cx="650" cy="225" r="4.5"/></g>
+  <circle cx="210" cy="225" r="5.5" fill="#FFC457"><animate attributeName="cx" dur="6s" repeatCount="indefinite" values="210;210;230;230;210" keyTimes="0;.45;.5;.95;1"/></circle>
+  <circle cx="630" cy="225" r="5.5" fill="#FFC457"/>
+  <g fill="#fff" font-size="17" text-anchor="middle"><text x="230" y="40">Esta cambia</text><text x="630" y="40">Esta se queda como está</text><text x="430" y="275" fill="#C6CBE2">Ctrl + Alt + →</text></g>
+</svg>

@@ -1,0 +1,11 @@
+Parcela - cada pantalla, con sus escritorios. Para Windows 11.
+
+1. Deja esta carpeta en un sitio fijo, por ejemplo C:\Parcela.
+2. Abre parcela.exe. Se queda en el icono junto al reloj.
+3. Pon el ratón en una pantalla y pulsa Ctrl + Alt + flecha derecha o izquierda.
+
+¿Te falta una ventana? Pulsa Win + Ctrl + Alt + 0 y salen todas.
+
+Para quitarlo: desmarca "Abrir al encender el PC", pulsa Salir en el icono junto al reloj y borra la carpeta.
+
+https://github.com/GabinoTechOs/parcela
