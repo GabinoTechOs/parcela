@@ -43,7 +43,7 @@ struct Prueba {
 impl Prueba {
     fn nueva(nombre: &str) -> Self {
         let sufijo = format!("{nombre}{}", std::process::id());
-        let carpeta = std::env::temp_dir().join(format!("escritorios-{sufijo}"));
+        let carpeta = std::env::temp_dir().join(format!("parcela-{sufijo}"));
         std::fs::create_dir_all(&carpeta).unwrap();
         std::fs::write(carpeta.join("ajustes.json"), r#"{"atajos":[null,null,null,null,null,null,null,null,null]}"#).unwrap();
         Prueba { carpeta, sufijo, hijos: vec![], ventanas: vec![], app: None }
@@ -52,7 +52,7 @@ impl Prueba {
         std::fs::write(self.carpeta.join("solo.txt"), self.ventanas.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(" ")).unwrap();
     }
     fn abrir(&mut self, v: &[&str]) -> Vec<isize> {
-        let exe = PathBuf::from(env!("CARGO_BIN_EXE_escritorios")).with_file_name("examples").join("ventanas.exe");
+        let exe = PathBuf::from(env!("CARGO_BIN_EXE_parcela")).with_file_name("examples").join("ventanas.exe");
         let mut h = Command::new(exe).args(v).stdout(Stdio::piped()).spawn().unwrap();
         let mut l = BufReader::new(h.stdout.take().unwrap()).lines();
         let ids: Vec<isize> = v.iter().map(|_| l.next().unwrap().unwrap().split(' ').next().unwrap().parse().unwrap()).collect();
@@ -62,11 +62,12 @@ impl Prueba {
         ids
     }
     fn arrancar(&mut self) {
-        let c = Command::new(env!("CARGO_BIN_EXE_escritorios"))
-            .env("ESCRITORIOS_PRUEBA", &self.sufijo)
-            .env("ESCRITORIOS_CARPETA", &self.carpeta)
-            .env("ESCRITORIOS_SOLO", self.carpeta.join("solo.txt"))
-            .env("ESCRITORIOS_AUSENTE", self.carpeta.join("ausente.txt"))
+        let c = Command::new(env!("CARGO_BIN_EXE_parcela"))
+            .env("PARCELA_PRUEBA", &self.sufijo)
+            .env("PARCELA_CARPETA", &self.carpeta)
+            .env("PARCELA_SOLO", self.carpeta.join("solo.txt"))
+            .env("PARCELA_VIEJA", self.carpeta.join("vieja"))
+            .env("PARCELA_AUSENTE", self.carpeta.join("ausente.txt"))
             .spawn()
             .unwrap();
         self.app = Some(c);
@@ -74,7 +75,7 @@ impl Prueba {
         hasta("arranca", || !self.casa().is_null() && self.orden(5) == 0);
     }
     fn casa(&self) -> HWND {
-        unsafe { FindWindowW(ancha(&format!("EscritoriosBandeja{}", self.sufijo)).as_ptr(), std::ptr::null()) }
+        unsafe { FindWindowW(ancha(&format!("ParcelaBandeja{}", self.sufijo)).as_ptr(), std::ptr::null()) }
     }
     fn orden(&self, n: usize) -> isize {
         unsafe { SendMessageW(self.casa(), ORDEN, n, 0) }
@@ -84,7 +85,7 @@ impl Prueba {
     }
     fn vigilante(&self) -> bool {
         unsafe {
-            let m = OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, ancha(&format!("Local\\EscritoriosVigilante{}", self.sufijo)).as_ptr());
+            let m = OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, ancha(&format!("Local\\ParcelaVigilante{}", self.sufijo)).as_ptr());
             if !m.is_null() {
                 CloseHandle(m);
             }
@@ -94,7 +95,7 @@ impl Prueba {
     fn matar_vigilante(&self) {
         // Solo el vigilante de esta copia: lleva el pid de nuestro programa en su línea de órdenes.
         let pid = self.app.as_ref().unwrap().id();
-        let o = format!("Get-CimInstance Win32_Process -Filter \"Name='escritorios.exe'\" | Where-Object CommandLine -match '--vigilante {pid}$' | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }}");
+        let o = format!("Get-CimInstance Win32_Process -Filter \"Name='parcela.exe'\" | Where-Object CommandLine -match '--vigilante {pid}$' | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }}");
         assert!(Command::new("powershell").args(["-NoProfile", "-Command", &o]).status().unwrap().success());
     }
     fn matar(&mut self) {
@@ -371,6 +372,64 @@ fn programas_reales() {
     });
     espera(1500);
     r.unwrap();
+}
+
+/// De la versión llamada «Escritorios» a esta. Necesita aquel programa en `target/vieja/escritorios.exe`.
+#[test]
+#[ignore = "abre ventanas de verdad"]
+fn relevo_de_la_version_anterior() {
+    let exe = concat!(env!("CARGO_MANIFEST_DIR"), "/target/vieja/escritorios.exe");
+    assert!(std::path::Path::new(exe).exists(), "falta {exe}");
+    let mut p = Prueba::nueva("h");
+    p.abrir(&IZQ);
+    p.abrir(&DER);
+    let vieja = p.carpeta.join("vieja");
+    std::fs::create_dir_all(&vieja).unwrap();
+    let suyos = r#"{"atajos":[null,null,null,null,null,null,null,null,null],"indicador":false}"#;
+    std::fs::write(vieja.join("ajustes.json"), suyos).unwrap();
+    std::fs::remove_file(p.carpeta.join("ajustes.json")).unwrap();
+    let clase = ancha(&format!("EscritoriosBandeja{}", p.sufijo));
+    let casa = || unsafe { FindWindowW(clase.as_ptr(), std::ptr::null()) };
+    let ocultar = |p: &Prueba| {
+        let h = Command::new(exe).env("ESCRITORIOS_PRUEBA", &p.sufijo).env("ESCRITORIOS_CARPETA", &vieja).env("ESCRITORIOS_SOLO", p.carpeta.join("solo.txt")).spawn().unwrap();
+        hasta("arranca la vieja", || !casa().is_null() && unsafe { SendMessageW(casa(), ORDEN, 5, 0) } == 0);
+        unsafe {
+            SendMessageW(casa(), IR, 0, 1);
+            SendMessageW(casa(), IR, 1, 1);
+        }
+        hasta("la vieja las oculta", || p.ventanas.iter().all(|v| !ve(*v)));
+        h
+    };
+
+    // Sigue abierta: pregunta, la cierra y salen todas.
+    let mut h = ocultar(&p);
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            let (c, t) = (ancha("#32770"), ancha("Parcela"));
+            let aviso = || unsafe { FindWindowW(c.as_ptr(), t.as_ptr()) };
+            hasta("pregunta", || !aviso().is_null());
+            assert!(!casa().is_null(), "no la cierra sin permiso");
+            unsafe { PostMessageW(aviso(), WM_COMMAND, 1, 0) };
+        });
+        p.arrancar();
+    });
+    h.wait().unwrap();
+    hasta("salen todas", || p.ventanas.iter().all(|v| ve(*v)));
+    assert!(casa().is_null());
+    assert_eq!(std::fs::read_to_string(p.carpeta.join("ajustes.json")).unwrap(), suyos, "conserva los ajustes");
+    p.matar();
+    hasta("acaba el vigilante", || !p.vigilante());
+
+    // Murió con su vigilante y dejó ventanas ocultas y apuntadas.
+    let mut h = ocultar(&p);
+    let o = format!("Get-CimInstance Win32_Process -Filter \"Name='escritorios.exe'\" | Where-Object CommandLine -match '--vigilante {}$' | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }}", h.id());
+    assert!(Command::new("powershell").args(["-NoProfile", "-Command", &o]).status().unwrap().success());
+    h.kill().unwrap();
+    h.wait().unwrap();
+    espera(500);
+    assert!(p.ventanas.iter().all(|v| !ve(*v)));
+    p.arrancar();
+    hasta("la nueva recupera las de la vieja", || p.ventanas.iter().all(|v| ve(*v)));
 }
 
 fn pulsar(teclas: &[u16]) {

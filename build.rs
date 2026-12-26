@@ -2,7 +2,7 @@
 
 include!("src/icono.rs");
 
-const NOMBRE: &str = "Escritorios";
+const NOMBRE: &str = "Parcela";
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
@@ -22,7 +22,7 @@ fn main() {
     }
     res.extend(recurso(14, 1, &grupo));
     res.extend(recurso(16, 1, &version()));
-    let ruta = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("escritorios.res");
+    let ruta = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("parcela.res");
     std::fs::write(&ruta, res).unwrap();
     println!("cargo:rustc-link-arg-bins={}", ruta.display());
 }
@@ -71,7 +71,7 @@ fn version() -> Vec<u8> {
     let fijo: Vec<u8> = [0xFEEF04BD, 0x10000, alto, bajo, alto, bajo, 0x3F, 0, 0x40004, 1, 0, 0, 0].iter().flat_map(|x: &u32| x.to_le_bytes()).collect();
     let dato = |k: &str, t: &str| bloque(k, &palabras(&t.encode_utf16().chain([0]).collect::<Vec<_>>()), true, &[]);
     let v = env!("CARGO_PKG_VERSION");
-    let datos = [dato("FileDescription", NOMBRE), dato("ProductName", NOMBRE), dato("InternalName", NOMBRE), dato("OriginalFilename", "escritorios.exe"), dato("FileVersion", v), dato("ProductVersion", v)];
+    let datos = [dato("FileDescription", NOMBRE), dato("ProductName", NOMBRE), dato("InternalName", NOMBRE), dato("OriginalFilename", "parcela.exe"), dato("FileVersion", v), dato("ProductVersion", v)];
     let textos = bloque("StringFileInfo", &[], true, &[bloque("040904B0", &[], true, &datos)]);
     let idioma = bloque("VarFileInfo", &[], true, &[bloque("Translation", &palabras(&[0x0409, 0x04B0]), false, &[])]);
     bloque("VS_VERSION_INFO", &fijo, false, &[textos, idioma])

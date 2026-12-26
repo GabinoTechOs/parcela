@@ -27,7 +27,7 @@ pub fn lanzar() -> Option<HANDLE> {
     let pid = fin.code().filter(|p| *p > 0)? as u32;
     let h = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, 0, pid) };
     // Hasta que no tenga su candado no está vigilando de verdad.
-    let nombre = ancha(&con_sufijo("Local\\EscritoriosVigilante"));
+    let nombre = ancha(&con_sufijo("Local\\ParcelaVigilante"));
     for _ in 0..200 {
         let c = unsafe { OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, nombre.as_ptr()) };
         if !c.is_null() {
@@ -44,9 +44,9 @@ pub fn intermediario(pid: &str) -> i32 {
 }
 
 /// Espera a que no quede ningún vigilante de una copia anterior recuperando ventanas.
-pub fn esperar_al_anterior() {
+pub fn esperar_al_anterior(nombre: &str) {
     unsafe {
-        let c = OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, ancha(&con_sufijo("Local\\EscritoriosVigilante")).as_ptr());
+        let c = OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, ancha(&con_sufijo(nombre)).as_ptr());
         if !c.is_null() {
             WaitForSingleObject(c, 15_000);
             ReleaseMutex(c);
@@ -58,7 +58,7 @@ pub fn esperar_al_anterior() {
 pub fn vigilar(pid: u32) {
     unsafe {
         let p = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
-        let candado = CreateMutexW(std::ptr::null(), 0, ancha(&con_sufijo("Local\\EscritoriosVigilante")).as_ptr());
+        let candado = CreateMutexW(std::ptr::null(), 0, ancha(&con_sufijo("Local\\ParcelaVigilante")).as_ptr());
         WaitForSingleObject(candado, 5000);
         if !p.is_null() {
             WaitForSingleObject(p, INFINITE);

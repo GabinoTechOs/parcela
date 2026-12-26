@@ -5,7 +5,7 @@ use windows_sys::Win32::System::Registry::*;
 use crate::win::ancha;
 
 const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const NOMBRE: &str = "Escritorios";
+const NOMBRE: &str = "Parcela";
 
 pub fn puesto() -> bool {
     unsafe { RegGetValueW(HKEY_CURRENT_USER, ancha(RUN).as_ptr(), ancha(NOMBRE).as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut()) == 0 }

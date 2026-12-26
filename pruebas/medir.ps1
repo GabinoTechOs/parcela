@@ -11,12 +11,12 @@ public static class M{[DllImport("user32.dll")]public static extern bool SetProc
 $p=Start-Process "$r\debug\examples\ventanas.exe" -ArgumentList 'Aguno,300,300,420,180,normal','Bdos,800,300,420,180,normal' -PassThru -WindowStyle Hidden -RedirectStandardOutput "$c\v.txt"
 Start-Sleep 1
 (Get-Content "$c\v.txt"|%{($_ -split ' ')[0]}) -join ' ' | Set-Content "$c\solo.txt"
-$env:ESCRITORIOS_PRUEBA='medir';$env:ESCRITORIOS_CARPETA=$c;$env:ESCRITORIOS_SOLO="$c\solo.txt"
-$antes=@(Get-Process escritorios -ErrorAction SilentlyContinue|% Id)
-$null=Start-Process "$r\release\escritorios.exe" -PassThru
+$env:PARCELA_PRUEBA='medir';$env:PARCELA_CARPETA=$c;$env:PARCELA_SOLO="$c\solo.txt"
+$antes=@(Get-Process parcela -ErrorAction SilentlyContinue|% Id)
+$null=Start-Process "$r\release\parcela.exe" -PassThru
 Start-Sleep 3
-$h=[M]::FindWindow('EscritoriosBandejamedir',[NullString]::Value)
-$u=[M]::FindWindow([NullString]::Value,"Escritorios $([char]0xB7) Ajustesmedir")
+$h=[M]::FindWindow('ParcelaBandejamedir',[NullString]::Value)
+$u=[M]::FindWindow([NullString]::Value,"Parcela $([char]0xB7) Ajustesmedir")
 "casa $h ajustes $u ocupados $([M]::SendMessage($h,0x8002,5,0))"
 $q=New-Object M+R;[void][M]::GetWindowRect($u,[ref]$q)
 $b=New-Object Drawing.Bitmap ($q.r-$q.l),($q.b-$q.t);$g=[Drawing.Graphics]::FromImage($b);$dc=$g.GetHdc();[void][M]::PrintWindow($u,$dc,2);$g.ReleaseHdc($dc);$b.Save("$c\ajustes.png")
@@ -25,7 +25,7 @@ $b=New-Object Drawing.Bitmap ($q.r-$q.l),($q.b-$q.t);$g=[Drawing.Graphics]::From
 Start-Sleep -m 250
 $b=New-Object Drawing.Bitmap 300,120;$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(810,900,0,0,$b.Size);$b.Save("$c\indicador.png")
 Start-Sleep 3
-$mios=Get-Process escritorios|?{$_.Id -notin $antes}
+$mios=Get-Process parcela|?{$_.Id -notin $antes}
 $c0=@{};$mios|%{$c0[$_.Id]=$_.TotalProcessorTime.TotalMilliseconds}
 Start-Sleep $segundos
 $mios|%{$_.Refresh();"pid $($_.Id): CPU $([math]::Round(($_.TotalProcessorTime.TotalMilliseconds-$c0[$_.Id])/$segundos/10,3)) % de un nucleo; privada $([math]::Round($_.PrivateMemorySize64/1MB,1)) MB; en RAM $([math]::Round($_.WorkingSet64/1MB,1)) MB; asas $($_.HandleCount)"}
@@ -36,5 +36,5 @@ foreach($i in 1..600){[void][M]::SendMessage($h,0x8003,1,$i%3)}
 Start-Sleep 2;$res.Refresh();"tras 1200 cambios: privada $([math]::Round($res.PrivateMemorySize64/1MB,1)) MB; asas $($res.HandleCount)"
 [void][M]::SendMessage($h,0x8002,7,0)
 Start-Sleep 1
-"quedan abiertos: $(@(Get-Process escritorios -ErrorAction SilentlyContinue|?{$_.Id -notin $antes}).Count)"
+"quedan abiertos: $(@(Get-Process parcela -ErrorAction SilentlyContinue|?{$_.Id -notin $antes}).Count)"
 Stop-Process -Id $p.Id

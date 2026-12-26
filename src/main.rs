@@ -9,11 +9,11 @@ mod gestor;
 mod icono;
 mod indicador;
 mod ventana;
+mod vieja;
 mod vigilante;
 mod win;
 
-/// Provisional.
-pub const NOMBRE: &str = "Escritorios";
+pub const NOMBRE: &str = "Parcela";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

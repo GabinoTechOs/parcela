@@ -798,16 +798,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "escritorios"
-version = "0.1.0"
-dependencies = [
- "eframe",
- "serde",
- "serde_json",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "euclid"
 version = "0.22.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1747,6 +1737,16 @@ checksum = "7e27344bab6bd370563c941d3bc338c1af8c6b93245abbe4a9a75f7c03a8c41f"
 dependencies = [
  "futures-core",
  "pin-project-lite",
+]
+
+[[package]]
+name = "parcela"
+version = "0.1.1"
+dependencies = [
+ "eframe",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

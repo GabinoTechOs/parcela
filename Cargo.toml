@@ -1,6 +1,6 @@
 [package]
-name = "escritorios"
-version = "0.1.0"
+name = "parcela"
+version = "0.1.1"
 edition = "2024"
 description = "Escritorios independientes en cada pantalla para Windows 11"
 license = "MIT"

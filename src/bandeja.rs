@@ -17,7 +17,7 @@ use crate::diario::Diario;
 use crate::gestor::{Aparicion, Error, Fallo, Gestor, Id, MAXIMO};
 use crate::indicador::Indicador;
 use crate::win::{self, Windows, ancha};
-use crate::{NOMBRE, arranque, vigilante};
+use crate::{NOMBRE, arranque, vieja, vigilante};
 
 const DEL_ICONO: u32 = WM_APP + 1;
 /// Lo que pide la ventana de ajustes u otra copia del programa; `wParam` dice qué.
@@ -72,7 +72,7 @@ thread_local! {
 }
 
 fn clase() -> String {
-    con_sufijo("EscritoriosBandeja")
+    con_sufijo("ParcelaBandeja")
 }
 
 /// Manda una orden al programa residente. `None` si no está abierto.
@@ -99,13 +99,16 @@ pub fn nombres(zonas: &[[i32; 4]]) -> Vec<String> {
 
 pub fn correr() {
     unsafe {
-        let candado = CreateMutexW(std::ptr::null(), 1, ancha(&con_sufijo("Local\\Escritorios")).as_ptr());
+        let candado = CreateMutexW(std::ptr::null(), 1, ancha(&con_sufijo("Local\\Parcela")).as_ptr());
         if candado.is_null() || GetLastError() == ERROR_ALREADY_EXISTS {
             ordenar(ENSENAR);
             return;
         }
         // Lo primero, lo que dejara oculto una sesión anterior.
-        vigilante::esperar_al_anterior();
+        vigilante::esperar_al_anterior("Local\\ParcelaVigilante");
+        if !vieja::relevar() {
+            return;
+        }
         let mut diario = Diario::en(&carpeta());
         diario.recuperar(std::time::Duration::from_secs(3));
 

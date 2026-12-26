@@ -1,4 +1,4 @@
-# Escritorios (nombre provisional)
+# Parcela
 
 Para Windows 11: cada pantalla tiene sus propios escritorios. Cambias el de una y las demás se quedan como están.
 
@@ -6,7 +6,7 @@ Gratis, en español, sin cuenta, sin permisos de administrador y sin conectarse 
 
 ## Empezar
 
-Abre `escritorios.exe`. La primera vez salen los ajustes; después vive en el icono junto al reloj.
+Abre `parcela.exe`. La primera vez salen los ajustes; después vive en el icono junto al reloj.
 
 | Teclas | Qué hacen |
 |---|---|
@@ -23,6 +23,10 @@ Se cambian en **Ajustes**, igual que cuántos escritorios tiene cada pantalla (d
 - Un segundo proceso muy pequeño espera por si el programa se cierra de golpe y las muestra al momento.
 - Si murieran los dos, vuelven al abrir el programa.
 - Al salir, o con **Mostrar todas las ventanas**, aparecen todas.
+
+## Si usabas la versión llamada «Escritorios»
+
+Abre `parcela.exe`: te propone cerrar la anterior, muestra sus ventanas y conserva tus ajustes si las dos carpetas están juntas.
 
 ## Límites
 

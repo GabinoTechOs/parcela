@@ -131,7 +131,7 @@ pub fn pantallas() -> Vec<(isize, Pantalla)> {
     unsafe {
         let mut m: Vec<isize> = Vec::new();
         EnumDisplayMonitors(std::ptr::null_mut(), std::ptr::null(), Some(juntar_pantalla), &mut m as *mut _ as LPARAM);
-        let ausente = std::env::var_os("ESCRITORIOS_AUSENTE").and_then(|r| std::fs::read_to_string(r).ok()).unwrap_or_default();
+        let ausente = std::env::var_os("PARCELA_AUSENTE").and_then(|r| std::fs::read_to_string(r).ok()).unwrap_or_default();
         let mut v: Vec<(isize, Pantalla)> = m
             .into_iter()
             .filter_map(|m| {
@@ -218,7 +218,7 @@ impl Sistema for Windows {
         unsafe { EnumWindows(Some(juntar), &mut todas as *mut _ as LPARAM) };
         let pantallas = pantallas();
         // Solo para pruebas: no tocar ninguna ventana que no esté en esta lista.
-        let solo: Option<HashSet<Id>> = std::env::var_os("ESCRITORIOS_SOLO").map(|r| std::fs::read_to_string(r).unwrap_or_default().split_whitespace().filter_map(|x| x.parse().ok()).collect());
+        let solo: Option<HashSet<Id>> = std::env::var_os("PARCELA_SOLO").map(|r| std::fs::read_to_string(r).unwrap_or_default().split_whitespace().filter_map(|x| x.parse().ok()).collect());
         let mut nacen: HashMap<u32, u64> = HashMap::new();
         todas
             .into_iter()

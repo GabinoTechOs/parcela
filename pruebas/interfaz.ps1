@@ -9,11 +9,11 @@ public static void T(params byte[] k){foreach(var x in k)keybd_event(x,0,0,UIntP
 '@
 [void][M]::SetProcessDpiAwarenessContext([IntPtr]-4)
 '0'|Set-Content "$c\solo.txt"
-$env:ESCRITORIOS_PRUEBA='interfaz';$env:ESCRITORIOS_CARPETA=$c;$env:ESCRITORIOS_SOLO="$c\solo.txt"
-$null=Start-Process "$r\debug\escritorios.exe" -WindowStyle Hidden
+$env:PARCELA_PRUEBA='interfaz';$env:PARCELA_CARPETA=$c;$env:PARCELA_SOLO="$c\solo.txt"
+$null=Start-Process "$r\debug\parcela.exe" -WindowStyle Hidden
 Start-Sleep 3
 $n=[NullString]::Value
-$h=[M]::FindWindow('EscritoriosBandejainterfaz',$n);$u=[M]::FindWindow($n,"Escritorios $([char]0xB7) Ajustesinterfaz")
+$h=[M]::FindWindow('ParcelaBandejainterfaz',$n);$u=[M]::FindWindow($n,"Parcela $([char]0xB7) Ajustesinterfaz")
 [void][M]::SetForegroundWindow($u);Start-Sleep -m 400
 $raiz=[Windows.Automation.AutomationElement]::FromHandle($u)
 function Boton($n){$raiz.FindFirst('Descendants',(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,$n)))}

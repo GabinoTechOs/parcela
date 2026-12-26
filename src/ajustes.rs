@@ -43,12 +43,12 @@ impl Default for Ajustes {
 
 /// Las pruebas usan nombres aparte para no mezclarse con la copia del usuario.
 pub fn con_sufijo(x: &str) -> String {
-    format!("{x}{}", std::env::var("ESCRITORIOS_PRUEBA").unwrap_or_default())
+    format!("{x}{}", std::env::var("PARCELA_PRUEBA").unwrap_or_default())
 }
 
 /// Donde viven los datos: junto al programa o, si ahí no se puede escribir, en la carpeta del usuario.
 pub fn carpeta() -> PathBuf {
-    if let Some(c) = std::env::var_os("ESCRITORIOS_CARPETA") {
+    if let Some(c) = std::env::var_os("PARCELA_CARPETA") {
         let _ = std::fs::create_dir_all(&c);
         return c.into();
     }
@@ -59,7 +59,7 @@ pub fn carpeta() -> PathBuf {
         let _ = std::fs::remove_file(prueba);
         return junto;
     }
-    let c = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Escritorios");
+    let c = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Parcela");
     let _ = std::fs::create_dir_all(&c);
     c
 }
